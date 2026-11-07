@@ -82,6 +82,50 @@
                 ],
             ];
 
+            $incomeMetricLabels = config('greatway-compensation.income_metrics', []);
+
+            $rankDetails = collect(config('greatway-compensation.ranks', []))
+                ->map(function (array $rank) use ($incomeMetricLabels): array {
+                    $requirements = [];
+
+                    if (! empty($rank['income_requirement']) && ! empty($rank['income_metric'])) {
+                        $metricLabel = $incomeMetricLabels[$rank['income_metric']] ?? strtoupper((string) $rank['income_metric']);
+                        $requirements[] = '$'.number_format((int) $rank['income_requirement']).' '.$metricLabel.' required.';
+                    }
+
+                    if (! empty($rank['qualification'])) {
+                        $requirements[] = 'Qualification: '.$rank['qualification'].'.';
+                    }
+
+                    if ($requirements === []) {
+                        $requirements[] = 'No minimum production or team requirement — this is the entry rank.';
+                    }
+
+                    $compensation = [
+                        'Compensation Rate: '.(int) $rank['compensation_rate'].'% of First Year Commission (FYC).',
+                    ];
+
+                    if (! empty($rank['ppb_rate'])) {
+                        $compensation[] = 'Personal Production Bonus (PPB): +'.(int) $rank['ppb_rate'].'%.';
+                    }
+
+                    $compensation[] = 'Total FYO Rate: '.(int) $rank['total_fyo_rate'].'%.';
+                    $compensation[] = 'Other-Carrier (Non-FYC) Business Rate: '.(int) $rank['non_fyc_rate'].'%.';
+
+                    if (! empty($rank['is_field_leader'])) {
+                        $compensation[] = 'Field Leader generational overrides: up to 6 generations deep, from 25% on your 1st generation down to 1% on your 6th.';
+                    }
+
+                    return [
+                        'label' => $rank['name'],
+                        'track' => $rank['track'] === 'builder' ? 'Builder Track · Field Leaders' : 'Producer Track',
+                        'summary' => $rank['description'] ?? '',
+                        'requirements' => $requirements,
+                        'compensation' => $compensation,
+                    ];
+                })
+                ->all();
+
             $growthSteps = [
                 ['1', 'Invite', 'Sponsors send a secure invitation link to new recruits, so every new addition to the team starts out sponsor-verified and accountable from day one.'],
                 ['2', 'Onboard', 'New associates complete their profile, review the welcome curriculum, and confirm their sponsor to activate full GWTracks access.'],
@@ -184,7 +228,7 @@
                                     </p>
                                     <div class="mt-8 flex flex-wrap gap-4">
                                         <a href="{{ $primaryUrl }}" class="gold-bg-gradient rounded-full px-7 py-3 text-base font-extrabold text-black shadow-xl transition hover:scale-105">{{ $primaryLabel }}</a>
-                                        <a href="#contact" class="rounded-full border border-gw-accent px-7 py-3 text-base font-semibold text-gw-accent transition hover:bg-gw-accent/10">Request Invitation</a>
+                                        <a href="{{ route('invitation-requests.create') }}" class="rounded-full border border-gw-accent px-7 py-3 text-base font-semibold text-gw-accent transition hover:bg-gw-accent/10">Request Invitation</a>
                                     </div>
                                     @if ($index === 0)
                                         <div class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -321,19 +365,25 @@
                 </div>
             </section>
 
-            <section id="leadership-path" class="mx-auto max-w-6xl px-6 py-24">
+            <section id="leadership-path" class="mx-auto max-w-6xl px-6 py-24" x-data="{ rankModalOpen: false, activeRank: null }">
                 <div class="mb-16 text-center">
                     <h2 class="text-4xl font-bold md:text-5xl"><span class="gold-text-gradient">The Leadership Path</span> To National Executive Vice Chairman</h2>
+                    <p class="mt-4 text-sm text-gray-400">Tap any rank to see how to qualify.</p>
                 </div>
 
                 <p class="mb-6 text-center text-sm font-semibold uppercase tracking-wide text-gw-accent">Producer track</p>
                 <div class="relative flex flex-col items-center justify-between gap-4 md:flex-row">
                     <div class="absolute left-0 right-0 top-1/2 hidden h-0.5 bg-gradient-to-r from-transparent via-gw-accent to-transparent md:block"></div>
                     @foreach ([['TA', 'Training Associate'], ['ASC', 'Associate'], ['SA', 'Senior Associate'], ['MB', 'Managing Broker'], ['SMB', 'Senior MB'], ['AVP', 'Associate VP']] as [$code, $label])
-                        <div class="z-10 w-full rounded-2xl border border-gw-accent/80 bg-black/85 p-5 text-center backdrop-blur md:w-36">
+                        <button
+                            type="button"
+                            x-on:click="activeRank = '{{ $code }}'; rankModalOpen = true"
+                            class="card-hover z-10 w-full cursor-pointer rounded-2xl border border-gw-accent/80 bg-black/85 p-5 text-center backdrop-blur transition hover:bg-black/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-accent md:w-36"
+                            aria-haspopup="dialog"
+                        >
                             <div class="text-lg font-black text-gw-accent">{{ $code }}</div>
                             <div class="text-xs text-gray-300">{{ $label }}</div>
-                        </div>
+                        </button>
                     @endforeach
                 </div>
 
@@ -341,15 +391,25 @@
                 <div class="relative flex flex-col items-center justify-between gap-4 md:flex-row">
                     <div class="absolute left-0 right-0 top-1/2 hidden h-0.5 bg-gradient-to-r from-transparent via-gw-accent to-transparent md:block"></div>
                     @foreach ([['SVP', 'Senior VP'], ['EVP', 'Executive VP'], ['EVC', 'Exec. Vice Chairman'], ['SEVC', 'Senior EVC']] as [$code, $label])
-                        <div class="z-10 w-full rounded-2xl border border-gw-accent/80 bg-black/85 p-5 text-center backdrop-blur md:w-36">
+                        <button
+                            type="button"
+                            x-on:click="activeRank = '{{ $code }}'; rankModalOpen = true"
+                            class="card-hover z-10 w-full cursor-pointer rounded-2xl border border-gw-accent/80 bg-black/85 p-5 text-center backdrop-blur transition hover:bg-black/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-gw-accent md:w-36"
+                            aria-haspopup="dialog"
+                        >
                             <div class="text-lg font-black text-gw-accent">{{ $code }}</div>
                             <div class="text-xs text-gray-300">{{ $label }}</div>
-                        </div>
+                        </button>
                     @endforeach
-                    <div class="z-10 w-full rounded-2xl bg-gradient-to-r from-gw-accent-dark to-gw-accent p-5 text-center shadow-xl md:w-36">
+                    <button
+                        type="button"
+                        x-on:click="activeRank = 'NEVC'; rankModalOpen = true"
+                        class="card-hover z-10 w-full cursor-pointer rounded-2xl bg-gradient-to-r from-gw-accent-dark to-gw-accent p-5 text-center shadow-xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white md:w-36"
+                        aria-haspopup="dialog"
+                    >
                         <div class="text-lg font-black text-black">NEVC</div>
                         <div class="text-xs font-bold text-black">National EVC</div>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="mt-16 grid gap-6 text-center text-gray-300 md:grid-cols-4">
@@ -357,6 +417,65 @@
                     <div><span class="font-bold text-gw-accent">ASC+</span> - personal production and NBAs</div>
                     <div><span class="font-bold text-gw-accent">SVP</span> - Field Leader and generational overrides</div>
                     <div><span class="font-bold text-gw-accent">NEVC</span> - national Super Team leadership</div>
+                </div>
+
+                <div
+                    x-show="rankModalOpen"
+                    x-cloak
+                    x-on:keydown.escape.window="rankModalOpen = false"
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <div
+                        x-show="rankModalOpen"
+                        x-transition.opacity
+                        x-on:click="rankModalOpen = false"
+                        class="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                    ></div>
+
+                    @foreach ($rankDetails as $code => $details)
+                        <div
+                            x-show="rankModalOpen && activeRank === '{{ $code }}'"
+                            x-transition
+                            class="glass-card relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-gw-accent/40 p-6 md:p-8"
+                        >
+                            <button
+                                type="button"
+                                x-on:click="rankModalOpen = false"
+                                class="absolute right-5 top-5 text-xl font-bold text-gray-400 transition hover:text-white"
+                                aria-label="Close"
+                            >&times;</button>
+
+                            <p class="text-xs font-bold uppercase tracking-[0.2em] text-gw-accent">{{ $details['track'] }}</p>
+                            <h3 class="mt-2 text-2xl font-extrabold">
+                                <span class="gold-text-gradient">{{ $code }}</span> &middot; {{ $details['label'] }}
+                            </h3>
+                            <p class="mt-4 text-sm leading-6 text-gray-300">{{ $details['summary'] }}</p>
+
+                            <p class="mt-6 text-xs font-bold uppercase tracking-wide text-gw-accent">How To Qualify</p>
+                            <ul class="mt-3 space-y-2 text-sm leading-6 text-gray-200">
+                                @foreach ($details['requirements'] as $requirement)
+                                    <li class="flex gap-2">
+                                        <span class="mt-1 text-gw-accent">&bull;</span>
+                                        <span>{{ $requirement }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <p class="mt-6 text-xs font-bold uppercase tracking-wide text-gw-accent">Commission &amp; Compensation</p>
+                            <ul class="mt-3 space-y-2 text-sm leading-6 text-gray-200">
+                                @foreach ($details['compensation'] as $line)
+                                    <li class="flex gap-2">
+                                        <span class="mt-1 text-gw-accent">&bull;</span>
+                                        <span>{{ $line }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <p class="mt-6 text-xs text-gray-500">Figures reflect Greatway Financial's official promotion &amp; compensation guide ({{ config('greatway-compensation.document_version') }}) and are tracked automatically in your GWTracks dashboard.</p>
+                        </div>
+                    @endforeach
                 </div>
             </section>
 
@@ -435,7 +554,7 @@
                     <p class="mt-4 text-lg text-gray-300">Developing Leaders. Building Legacies. GWTracks is a private portal, so ask your sponsor for an invitation link or sign in if you already have access.</p>
                     <div class="mt-10 flex flex-wrap justify-center gap-5">
                         <a href="{{ $primaryUrl }}" class="gold-bg-gradient rounded-full px-8 py-3 text-lg font-bold text-black transition hover:scale-105">{{ $primaryLabel }}</a>
-                        <a href="#contact" class="rounded-full border border-gw-accent px-8 py-3 font-semibold text-gw-accent hover:bg-white/5">Invitation Required</a>
+                        <a href="{{ route('invitation-requests.create') }}" class="rounded-full border border-gw-accent px-8 py-3 font-semibold text-gw-accent hover:bg-white/5">Invitation Required</a>
                     </div>
                 </div>
             </section>

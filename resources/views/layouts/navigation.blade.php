@@ -218,6 +218,7 @@
                 ['label' => 'Admin Dashboard', 'route' => 'admin.index', 'active' => ['admin.index'], 'roles' => ['super-admin', 'admin', 'agency-owner', 'team-leader', 'certified-field-mentor', 'trainer']],
                 ['label' => 'CRM Pipelines & Stages', 'route' => 'admin.crm.pipelines', 'permissions' => ['manage crm funnels'], 'active' => ['admin.crm.*']],
                 ['label' => 'Support Queue', 'route' => 'admin.support.index', 'permissions' => ['view all support tickets'], 'active' => ['admin.support.*']],
+                ['label' => 'Invitation Requests', 'route' => 'admin.invitation-requests.index', 'permissions' => ['view invitation requests'], 'active' => ['admin.invitation-requests.*']],
                 ['label' => 'User Management', 'route' => 'admin.users.index', 'active' => ['admin.users.*'], 'roles' => ['super-admin', 'admin', 'agency-owner']],
                 ['label' => 'Roles & Permissions', 'route' => 'admin.roles.index', 'permissions' => ['manage roles']],
                 ['label' => 'Teams', 'route' => 'admin.management.resource.index', 'params' => ['teams'], 'active_resource' => 'teams', 'roles' => ['super-admin', 'admin']],

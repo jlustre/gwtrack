@@ -126,6 +126,30 @@ class HierarchyAccessRulesTest extends TestCase
         $this->assertFalse($hierarchy->canViewMember($otherViewer, $agencyMember));
     }
 
+    public function test_agency_owner_sees_their_hierarchy_and_every_cfm_but_not_other_outsiders(): void
+    {
+        $agencyOwner = User::factory()->create();
+        $agencyOwner->assignRole('agency-owner');
+
+        $hierarchyMember = User::factory()->create();
+        $outsider = User::factory()->create();
+        $outsiderCfm = User::factory()->create();
+        $outsiderCfm->assignRole('certified-field-mentor');
+
+        DB::table('user_hierarchy_paths')->insert([
+            ['ancestor_id' => $agencyOwner->id, 'descendant_id' => $agencyOwner->id, 'depth' => 0, 'created_at' => now(), 'updated_at' => now()],
+            ['ancestor_id' => $agencyOwner->id, 'descendant_id' => $hierarchyMember->id, 'depth' => 1, 'created_at' => now(), 'updated_at' => now()],
+            ['ancestor_id' => $outsider->id, 'descendant_id' => $outsider->id, 'depth' => 0, 'created_at' => now(), 'updated_at' => now()],
+            ['ancestor_id' => $outsiderCfm->id, 'descendant_id' => $outsiderCfm->id, 'depth' => 0, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $hierarchy = app(DownlineHierarchyService::class);
+
+        $this->assertTrue($hierarchy->canViewMember($agencyOwner, $hierarchyMember));
+        $this->assertFalse($hierarchy->canViewMember($agencyOwner, $outsider));
+        $this->assertTrue($hierarchy->canViewMember($agencyOwner, $outsiderCfm));
+    }
+
     public function test_unverified_users_cannot_access_hierarchy_routes(): void
     {
         $viewer = User::factory()->create(['email_verified_at' => null]);

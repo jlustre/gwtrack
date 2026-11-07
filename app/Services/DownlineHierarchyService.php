@@ -133,7 +133,13 @@ class DownlineHierarchyService
                 ->select('id')
             : null;
 
-        return User::query()->where(function (Builder $query) use ($viewer, $hierarchyMemberIds, $activeApprenticeIds, $grantedMemberIds, $ownedTeamIds): void {
+        // Agency owners may always see Certified Field Mentors, even outside their own
+        // hierarchy, since CFMs can mentor apprentices across different agency owners' teams.
+        $cfmUserIds = $viewer->hasRole('agency-owner')
+            ? User::role('certified-field-mentor')->select('users.id')
+            : null;
+
+        return User::query()->where(function (Builder $query) use ($viewer, $hierarchyMemberIds, $activeApprenticeIds, $grantedMemberIds, $ownedTeamIds, $cfmUserIds): void {
             $query->whereKey($viewer->id)
                 ->orWhereIn('users.id', $hierarchyMemberIds)
                 ->orWhereIn('users.id', $activeApprenticeIds)
@@ -141,6 +147,10 @@ class DownlineHierarchyService
 
             if ($ownedTeamIds !== null) {
                 $query->orWhereIn('users.team_id', $ownedTeamIds);
+            }
+
+            if ($cfmUserIds !== null) {
+                $query->orWhereIn('users.id', $cfmUserIds);
             }
         });
     }

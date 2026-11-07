@@ -6,6 +6,7 @@ use App\Models\Rank;
 use App\Models\RegistrationInvitation;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\DownlineHierarchyService;
 use App\Support\LocationOptions;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\RankSeeder;
@@ -92,8 +93,11 @@ class AdminUserManagementTest extends TestCase
         $agencyOwner = User::factory()->create();
         $agencyOwner->assignRole('agency-owner');
 
-        $managedUser = User::factory()->create();
+        // Must be within the agency owner's own hierarchy: agency-owner no longer
+        // has unrestricted access to every member (see DownlineHierarchyService::visibleMembersQuery()).
+        $managedUser = User::factory()->create(['sponsor_id' => $agencyOwner->id]);
         $managedUser->assignRole('member');
+        app(DownlineHierarchyService::class)->rebuild();
 
         $sponsor = User::factory()->create();
         $team = Team::create(['name' => 'Beta Team']);
@@ -217,11 +221,14 @@ class AdminUserManagementTest extends TestCase
     {
         $this->seed(RolePermissionSeeder::class);
 
-        $admin = User::factory()->create();
-        $admin->assignRole('super-admin');
-
         $agencyOwner = User::factory()->create();
         $agencyOwner->assignRole('agency-owner');
+
+        // Must be within the agency owner's own hierarchy: agency-owner no longer
+        // has unrestricted access to every member (see DownlineHierarchyService::visibleMembersQuery()).
+        $admin = User::factory()->create(['sponsor_id' => $agencyOwner->id]);
+        $admin->assignRole('super-admin');
+        app(DownlineHierarchyService::class)->rebuild();
 
         $this
             ->actingAs($agencyOwner)
@@ -253,6 +260,70 @@ class AdminUserManagementTest extends TestCase
             ->actingAs($teamLeader)
             ->get(route('admin.users.create'))
             ->assertForbidden();
+    }
+
+    public function test_agency_owner_cannot_list_or_edit_members_outside_their_hierarchy(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $agencyOwner = User::factory()->create();
+        $agencyOwner->assignRole('agency-owner');
+
+        $outsider = User::factory()->create(['name' => 'Totally Unrelated Member']);
+        $outsider->assignRole('member');
+        app(DownlineHierarchyService::class)->rebuild();
+
+        $this
+            ->actingAs($agencyOwner)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertDontSee('Totally Unrelated Member');
+
+        $this
+            ->actingAs($agencyOwner)
+            ->get(route('admin.users.edit', $outsider))
+            ->assertForbidden();
+
+        $this
+            ->actingAs($agencyOwner)
+            ->patch(route('admin.users.update', $outsider), [
+                'name' => 'Hijacked Name',
+                'email' => $outsider->email,
+                'password' => '',
+                'password_confirmation' => '',
+                'role' => 'member',
+                'rank_id' => null,
+                'team_id' => null,
+                'sponsor_id' => null,
+                'is_active' => '1',
+                'joined_at' => now()->format('Y-m-d'),
+            ])
+            ->assertForbidden();
+
+        $this->assertSame('Totally Unrelated Member', $outsider->fresh()->name);
+    }
+
+    public function test_agency_owner_can_always_see_a_certified_field_mentor_outside_their_hierarchy(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $agencyOwner = User::factory()->create();
+        $agencyOwner->assignRole('agency-owner');
+
+        $outsiderCfm = User::factory()->create(['name' => 'Roaming CFM Mentor']);
+        $outsiderCfm->assignRole('certified-field-mentor');
+        app(DownlineHierarchyService::class)->rebuild();
+
+        $this
+            ->actingAs($agencyOwner)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Roaming CFM Mentor');
+
+        $this
+            ->actingAs($agencyOwner)
+            ->get(route('admin.users.edit', $outsiderCfm))
+            ->assertOk();
     }
 
     public function test_admin_edit_form_includes_profile_sections(): void
@@ -337,9 +408,12 @@ class AdminUserManagementTest extends TestCase
         $agencyOwner = User::factory()->create();
         $agencyOwner->assignRole('agency-owner');
 
-        $managedUser = User::factory()->create();
+        // Must be within the agency owner's own hierarchy: agency-owner no longer
+        // has unrestricted access to every member (see DownlineHierarchyService::visibleMembersQuery()).
+        $managedUser = User::factory()->create(['sponsor_id' => $agencyOwner->id]);
         $managedUser->assignRole('member');
         $managedUser->profile()->create(['gw_associate_id' => 'GW-OLD']);
+        app(DownlineHierarchyService::class)->rebuild();
 
         $mentor = User::factory()->create();
 

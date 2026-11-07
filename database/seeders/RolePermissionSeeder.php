@@ -151,6 +151,8 @@ class RolePermissionSeeder extends Seeder
             'restore backups',
             'manage backup schedules',
             'manage backups',
+            'view invitation requests',
+            'manage invitation requests',
         ];
 
         foreach ($permissions as $permission) {
@@ -220,7 +222,9 @@ class RolePermissionSeeder extends Seeder
             'system' => [],
             'super-admin' => $permissions,
             'admin' => array_values(array_diff($permissions, ['manage roles', ...$superAdminOnlyPermissions])),
-            'agency-owner' => array_values(array_diff($permissions, ['manage roles', ...$superAdminOnlyPermissions])),
+            // 'view all teams' is intentionally withheld: agency-owner is scoped to their own
+            // hierarchy (plus CFMs, see DownlineHierarchyService::visibleMembersQuery()), not every member system-wide.
+            'agency-owner' => array_values(array_diff($permissions, ['manage roles', 'view all teams', ...$superAdminOnlyPermissions])),
             'team-leader' => [
                 'view dashboard',
                 'view team',

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\MentorAssignment;
 use App\Models\User;
+use App\Services\DownlineHierarchyService;
 use App\Support\LocationOptions;
 use Database\Seeders\ChecklistSeeder;
 use Database\Seeders\ChecklistTypeSeeder;
@@ -276,7 +277,10 @@ class ChecklistTypeStartTest extends TestCase
         $ao = User::factory()->create();
         $ao->assignRole('agency-owner');
 
+        // Must be within the agency owner's own hierarchy: agency-owner no longer
+        // has unrestricted access to every member (see DownlineHierarchyService::visibleMembersQuery()).
         $member = $this->member(['sponsor_id' => $ao->id]);
+        app(DownlineHierarchyService::class)->rebuild();
 
         $this->actingAs($ao)
             ->post(route('team.member.checklist-type.start', ['user' => $member, 'typeCode' => 'onboarding']), [

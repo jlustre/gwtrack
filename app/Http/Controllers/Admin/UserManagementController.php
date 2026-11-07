@@ -7,6 +7,7 @@ use App\Models\Rank;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\CfmManagementService;
+use App\Services\DownlineHierarchyService;
 use App\Services\NewMemberValidatedTaskService;
 use App\Support\LocationOptions;
 use Illuminate\Http\RedirectResponse;
@@ -20,11 +21,13 @@ use Spatie\Permission\Models\Role;
 
 class UserManagementController extends Controller
 {
+    public function __construct(private readonly DownlineHierarchyService $hierarchy) {}
+
     public function index(Request $request): View
     {
         $filters = $request->only(['search', 'role', 'rank_id', 'team_id', 'status', 'trashed']);
 
-        $users = User::query()
+        $users = $this->hierarchy->visibleMembersQuery($request->user())
             ->with(['rank', 'team', 'sponsor', 'roles'])
             ->when($filters['trashed'] ?? null, fn ($query, $trashed) => match ($trashed) {
                 'with' => $query->withTrashed(),
@@ -85,8 +88,10 @@ class UserManagementController extends Controller
             ->with('status', 'user-created');
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
+        $this->authorizeVisible($request, $user);
+
         $user->load(['rank', 'team', 'sponsor', 'mentor', 'roles', 'profile', 'messagingSuspendedBy']);
 
         return view('admin.users.edit', [
@@ -97,6 +102,8 @@ class UserManagementController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->authorizeVisible($request, $user);
+
         $validated = $this->validateUser($request, $user);
 
         if ($request->user()->is($user) && ! (bool) $validated['is_active']) {
@@ -147,6 +154,8 @@ class UserManagementController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        $this->authorizeVisible($request, $user);
+
         if ($request->user()->is($user)) {
             return back()->withErrors(['user' => 'You cannot delete your own account.']);
         }
@@ -175,6 +184,8 @@ class UserManagementController extends Controller
 
     public function suspendMessaging(Request $request, User $user): RedirectResponse
     {
+        $this->authorizeVisible($request, $user);
+
         if ($request->user()->is($user)) {
             return back()->withErrors(['messaging' => 'You cannot suspend your own messaging access.']);
         }
@@ -200,6 +211,8 @@ class UserManagementController extends Controller
 
     public function restoreMessaging(Request $request, User $user): RedirectResponse
     {
+        $this->authorizeVisible($request, $user);
+
         $user->forceFill([
             'messaging_suspended_at' => null,
             'messaging_suspended_by' => null,
@@ -209,6 +222,21 @@ class UserManagementController extends Controller
         return redirect()
             ->route('admin.users.edit', $user)
             ->with('status', 'messaging-restored');
+    }
+
+    /**
+     * Guards against reaching a managed user directly by URL when they fall outside
+     * the acting user's visibility (hierarchy / CFM / team-ownership / explicit grant).
+     * Includes trashed users, since users/{user}/edit is reachable for restoring them.
+     */
+    private function authorizeVisible(Request $request, User $user): void
+    {
+        $visible = $this->hierarchy->visibleMembersQuery($request->user())
+            ->withTrashed()
+            ->whereKey($user->id)
+            ->exists();
+
+        abort_unless($visible, 403);
     }
 
     /**
@@ -354,7 +382,7 @@ class UserManagementController extends Controller
             'roles' => Role::orderBy('name')->pluck('name'),
             'ranks' => Rank::query()
                 ->where('is_active', true)
-                ->when($user?->rank_id, fn ($query, $rankId) => $query->orWhereKey($rankId))
+                ->when($user?->rank_id, fn ($query, $rankId) => $query->orWhere('id', $rankId))
                 ->orderBy('sort_order')
                 ->get(),
             'teams' => Team::orderBy('name')->get(),

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminManagementController;
 use App\Http\Controllers\Admin\AdminTrainingController;
 use App\Http\Controllers\Admin\BackupDownloadController;
+use App\Http\Controllers\Admin\InvitationRequestController as AdminInvitationRequestController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\AssociateParticipationAgreementController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\DownlineController;
 use App\Http\Controllers\FnaManagementController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\GoalReportController;
+use App\Http\Controllers\InvitationRequestController;
 use App\Http\Controllers\LeadershipReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationDeviceTokenController;
@@ -108,6 +110,11 @@ Route::get('/', function () {
 Route::get('/book/invite/{token}', [BookingController::class, 'invite'])->name('bookings.invite');
 Route::get('/book/mentor/{mentorSlug}', [BookingController::class, 'publicPage'])->name('bookings.mentor');
 Route::get('/book/{username}/{eventTypeSlug?}', [BookingController::class, 'publicPage'])->name('bookings.public');
+
+Route::get('/request-invitation', [InvitationRequestController::class, 'create'])->name('invitation-requests.create');
+Route::post('/request-invitation', [InvitationRequestController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('invitation-requests.store');
 
 Route::prefix('fna/client')->name('fna.client.')->group(function (): void {
     Route::get('/invite/{token}', FnaClientPortalGate::class)->name('invite');
@@ -437,6 +444,20 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::view('/wishlist', 'admin.support.wishlist')
                 ->middleware('permission:manage enhancement wishlist|manage support settings')
                 ->name('wishlist');
+        });
+
+    Route::prefix('admin/invitation-requests')
+        ->name('admin.invitation-requests.')
+        ->middleware('permission:view invitation requests')
+        ->group(function (): void {
+            Route::get('/', [AdminInvitationRequestController::class, 'index'])->name('index');
+            Route::get('/{invitationRequest}', [AdminInvitationRequestController::class, 'show'])->name('show');
+            Route::patch('/{invitationRequest}', [AdminInvitationRequestController::class, 'updateStatus'])
+                ->middleware('permission:manage invitation requests')
+                ->name('update-status');
+            Route::delete('/{invitationRequest}', [AdminInvitationRequestController::class, 'destroy'])
+                ->middleware('permission:manage invitation requests')
+                ->name('destroy');
         });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
