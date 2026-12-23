@@ -269,6 +269,10 @@ export function initPageChrome() {
     });
 
     document.addEventListener('click', (event) => {
+        if (event.defaultPrevented) {
+            return;
+        }
+
         const link = event.target.closest('a[href]');
 
         if (! shouldHandleLink(link)) {

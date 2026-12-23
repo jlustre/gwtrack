@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <x-admin.page-hero
-        eyebrow="Admin · Mentorship Quality"
+        eyebrow="Admin Management"
         title="CFM Performance Manager"
         description="Define every CFM mentoring aspect associates will grade, monitor star-based evaluation trends, and request trainee evaluations for active mentor assignments."
     >

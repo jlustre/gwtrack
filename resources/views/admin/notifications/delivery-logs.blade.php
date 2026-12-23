@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="mx-auto max-w-7xl space-y-4">
         <x-admin.page-hero
-            eyebrow="Administration"
+            eyebrow="Admin Management"
             title="Notification delivery logs"
         >
             <x-slot:actions>

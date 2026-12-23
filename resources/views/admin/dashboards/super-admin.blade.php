@@ -2,7 +2,7 @@
     <section class="space-y-6">
         <x-admin.page-hero
             eyebrow="Admin Management"
-            title="Super Admin Control Center"
+            title="Admin Dashboard"
             description="Full platform oversight for users, roles, ranks, teams, training, CFM certification, and system settings."
         />
 

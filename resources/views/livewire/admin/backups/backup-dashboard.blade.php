@@ -1,11 +1,11 @@
 <div class="mx-auto max-w-7xl space-y-6" wire:poll.10s>
     <x-admin.page-hero
-        eyebrow="Administration"
-        title="Backup operations"
+        eyebrow="Admin Management"
+        title="Backup Operations"
     >
         <x-slot:actions>
-            <a href="{{ route('admin.backups.create') }}" class="rounded-md border border-gw-accent/40 bg-gw-accent px-4 py-2 text-sm font-semibold text-gw-primary transition hover:bg-gw-accent/90">Create backup</a>
-            <a href="{{ route('admin.backups.restore') }}" class="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">Restore</a>
+            <a href="{{ route('admin.backups.create') }}" wire:navigate class="rounded-md border border-gw-accent/40 bg-gw-accent px-4 py-2 text-sm font-semibold text-gw-primary transition hover:bg-gw-accent/90">Create backup</a>
+            <a href="{{ route('admin.backups.restore') }}" wire:navigate class="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">Restore</a>
         </x-slot:actions>
     </x-admin.page-hero>
 

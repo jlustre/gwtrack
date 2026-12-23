@@ -1,10 +1,13 @@
 <div class="space-y-6">
-    <div>
-        <a href="{{ route('communications.index') }}" class="text-sm font-semibold text-gw-accent-dark hover:text-gw-primary">← Back to Communication Hub</a>
-        <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-gw-accent">Saved announcements</p>
-        <h1 class="text-2xl font-semibold text-gw-primary">Your bookmarks</h1>
-        <p class="mt-2 text-sm text-slate-600">Announcements you saved to read or reference later.</p>
-    </div>
+    <x-admin.page-hero
+        eyebrow="Communications"
+        title="Saved"
+        description="Your bookmarks. Announcements you saved to read or reference later."
+    >
+        <x-slot:actions>
+            <a href="{{ route('communications.index') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">Communication Hub</a>
+        </x-slot:actions>
+    </x-admin.page-hero>
 
     <div class="rounded-2xl border border-gw-primary/10 bg-white p-4 shadow-sm">
         <label for="bookmark-search" class="sr-only">Search saved announcements</label>

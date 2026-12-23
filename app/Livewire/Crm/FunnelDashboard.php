@@ -25,6 +25,12 @@ class FunnelDashboard extends Component
 
         return view('livewire.crm.funnel-dashboard', [
             'pipelines' => $pipelines,
+            'summary' => [
+                'pipelines' => $pipelines->count(),
+                'stages' => $pipelines->sum('stage_count'),
+                'active' => $pipelines->sum('active_count'),
+                'in_use' => $pipelines->where('active_count', '>', 0)->count(),
+            ],
         ])->layout('layouts.app');
     }
 }
