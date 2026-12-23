@@ -81,6 +81,43 @@ document.addEventListener('livewire:navigated', () => {
     }
 });
 
+function applyTopbarProfilePhoto(photoUrl) {
+    const avatar = document.querySelector('#gw-topbar [data-topbar-avatar]');
+    const frame = avatar?.querySelector('span') ?? avatar?.firstElementChild;
+
+    if (! frame) {
+        return;
+    }
+
+    const image = frame.querySelector('img');
+    const fallback = frame.querySelector('[data-avatar-fallback]');
+
+    if (photoUrl) {
+        if (image) {
+            image.src = photoUrl;
+            image.classList.remove('hidden');
+        } else {
+            const nextImage = document.createElement('img');
+            nextImage.src = photoUrl;
+            nextImage.alt = 'profile photo';
+            nextImage.className = 'h-full w-full object-cover';
+            frame.insertBefore(nextImage, fallback ?? frame.firstChild);
+        }
+
+        fallback?.classList.add('hidden');
+    } else if (image) {
+        image.remove();
+        fallback?.classList.remove('hidden');
+    }
+}
+
+const onProfilePhotoUpdated = (event) => {
+    const detail = Array.isArray(event.detail) ? event.detail[0] : event.detail;
+    applyTopbarProfilePhoto(detail?.url ?? null);
+};
+window.addEventListener('profile-photo-updated', onProfilePhotoUpdated);
+document.addEventListener('profile-photo-updated', onProfilePhotoUpdated);
+
 // Guest/auth pages load Vite but not @livewireScripts, so Alpine never booted there.
 if (document.querySelector('script[src*="livewire"]') === null) {
     window.Alpine = Alpine;

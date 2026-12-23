@@ -27,13 +27,21 @@ class CalendarModuleTest extends TestCase
 
         $user = User::where('email', 'calendar-member@gwtracks.com')->firstOrFail();
 
-        foreach (['calendar.index', 'calendar.month', 'calendar.week', 'calendar.day', 'calendar.agenda', 'events.index'] as $route) {
+        foreach (['calendar.index', 'calendar.month', 'calendar.week', 'calendar.day', 'calendar.agenda'] as $route) {
             $this->actingAs($user)
                 ->get(route($route))
                 ->assertOk()
-                ->assertSee('GWTracks Calendar')
-                ->assertSeeText('Calendar & Events');
+                ->assertSee('My Workspace')
+                ->assertSee('My Calendar')
+                ->assertSeeText('Coordinate team trainings');
         }
+
+        $this->actingAs($user)
+            ->get(route('events.index'))
+            ->assertOk()
+            ->assertSee('Communications')
+            ->assertSee('Events')
+            ->assertSeeText('Coordinate team trainings');
     }
 
     public function test_month_view_day_cells_open_day_schedule_popup(): void
@@ -511,7 +519,7 @@ class CalendarModuleTest extends TestCase
             ->assertNotSet('date', $today)
             ->call('setView', 'day')
             ->assertSet('viewMode', 'day')
-            ->assertSee('GWTracks Calendar');
+            ->assertSee('My Calendar');
     }
 
     public function test_calendar_page_toggles_selected_calendars_inline(): void

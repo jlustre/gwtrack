@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Profile\ProfilePage;
 use App\Models\Profile;
 use App\Models\User;
 use App\Services\ProfilePhotoService;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProfilePhotoTest extends TestCase
@@ -79,6 +82,41 @@ class ProfilePhotoTest extends TestCase
 
         Storage::disk('public')->assertMissing($path);
         $this->assertNull($profile->fresh()->profile_photo_path);
+    }
+
+    public function test_livewire_photo_upload_rerenders_the_new_photo_after_the_request_loaded_the_old_one(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        Storage::fake('public');
+
+        $user = User::factory()->create(['name' => 'Photo Member']);
+        $oldPath = UploadedFile::fake()->image('old.jpg', 200, 200)->store('profile-photos/'.$user->id, 'public');
+        Profile::query()->create([
+            'user_id' => $user->id,
+            'profile_photo_path' => $oldPath,
+        ]);
+
+        $this->actingAs($user);
+        $user->unsetRelation('profile');
+        $user->load('profile');
+        $oldUrl = $user->profilePhotoUrl();
+
+        $component = Livewire::actingAs($user)->test(ProfilePage::class);
+        auth()->user()->unsetRelation('profile');
+        auth()->user()->load('profile');
+
+        $component
+            ->set('photo', UploadedFile::fake()->image('new.jpg', 200, 200))
+            ->call('uploadPhoto')
+            ->assertHasNoErrors()
+            ->assertSee('Your profile photo was updated.', false)
+            ->assertDispatched('profile-photo-updated');
+
+        $newUrl = $user->fresh(['profile'])->profilePhotoUrl();
+        $this->assertNotNull($oldUrl);
+        $this->assertNotSame($oldUrl, $newUrl);
+        $component->assertSee($newUrl, false);
+        $component->assertDontSee($oldUrl, false);
     }
 
     public function test_invalid_profile_photo_is_rejected(): void

@@ -232,9 +232,9 @@ main :where(a.rounded-lg.border.shadow-sm:not(.text-white):not(.bg-gw-primary):n
 }
 
 .gw-page-hero {
-    background-color: var(--gw-primary) !important;
-    background-image: none !important;
-    border-color: var(--gw-primary) !important;
+    background-color: #0B1F3A !important;
+    background-image: linear-gradient(to bottom right, #0B1F3A, #132F55, #0B1F3A) !important;
+    border-color: rgb(200 162 74 / 0.3) !important;
     color: #ffffff;
 }
 

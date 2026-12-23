@@ -6,6 +6,60 @@ const CHILD_ACTIVE = ['bg-white', 'text-gw-primary'];
 const CHILD_INACTIVE = ['text-slate-300', 'hover:bg-white/10', 'hover:text-white'];
 
 let documentListenersBound = false;
+let intendedNavigation = null;
+
+function normalizedPath(url) {
+    const parsed = new URL(url, window.location.href);
+
+    return parsed.pathname.replace(/\/$/, '') || '/';
+}
+
+function destinationReached(url) {
+    const current = new URL(window.location.href);
+    const target = new URL(url, window.location.href);
+
+    if (normalizedPath(current.href) !== normalizedPath(target.href)) {
+        return false;
+    }
+
+    return target.search === '' || current.search === target.search;
+}
+
+function rememberNavigation(url) {
+    intendedNavigation = url;
+}
+
+function clearNavigationIntent() {
+    intendedNavigation = null;
+}
+
+function restoreIntendedNavigation() {
+    if (! intendedNavigation || destinationReached(intendedNavigation)) {
+        intendedNavigation = null;
+
+        return;
+    }
+
+    if (window.Livewire?.navigate) {
+        window.Livewire.navigate(intendedNavigation);
+
+        return;
+    }
+
+    window.location.assign(intendedNavigation);
+}
+
+function navigateTo(url) {
+    rememberNavigation(url);
+
+    if (window.Livewire?.navigate) {
+        window.Livewire.navigate(url);
+
+        return;
+    }
+
+    window.location.assign(url);
+}
 
 function getNav() {
     return document.getElementById('gw-sidebar-navigation');
@@ -61,22 +115,25 @@ function openGroupExclusive(nav, group) {
     setGroupOpen(nav, group, true);
 }
 
-function toggleGroup(nav, group) {
-    const button = nav.querySelector(`[data-sidebar-group-button][data-sidebar-group="${group}"]`);
+function openGroupFirstItem(nav, group) {
+    const panel = nav.querySelector(`[data-sidebar-group-panel][data-sidebar-group="${group}"]`);
+    const firstLink = panel?.querySelector('[data-sidebar-link]');
 
-    if (! button) {
+    openGroupExclusive(nav, group);
+    persistOpenGroups(nav);
+
+    if (! firstLink) {
         return;
     }
 
-    const willOpen = button.dataset.open !== 'true';
+    const current = new URL(window.location.href);
+    const target = new URL(firstLink.href, window.location.href);
 
-    if (willOpen) {
-        openGroupExclusive(nav, group);
-    } else {
-        setGroupOpen(nav, group, false);
+    if (normalizedPath(current.href) === normalizedPath(target.href) && current.search === target.search) {
+        return;
     }
 
-    persistOpenGroups(nav);
+    navigateTo(firstLink.href);
 }
 
 function linkStyleGroups(link) {
@@ -91,36 +148,46 @@ function applyLinkActiveState(link, active) {
     link.toggleAttribute('data-sidebar-active', active);
 }
 
+function linkMatchesUrl(link, current) {
+    try {
+        const target = new URL(link.href, window.location.href);
+
+        if (target.origin !== current.origin) {
+            return false;
+        }
+
+        if (link.dataset.activeStrict === 'true') {
+            return target.pathname.replace(/\/$/, '') === current.pathname.replace(/\/$/, '')
+                && target.search === current.search;
+        }
+
+        const targetPath = target.pathname.replace(/\/$/, '') || '/';
+        const currentPath = current.pathname.replace(/\/$/, '') || '/';
+
+        return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+    } catch {
+        return false;
+    }
+}
+
 function syncActiveLinkFromUrl(nav) {
     const current = new URL(window.location.href);
-    let matched = null;
+    const serverActive = nav.querySelector('[data-sidebar-link][data-server-active-item]');
+    let matched = serverActive && linkMatchesUrl(serverActive, current) ? serverActive : null;
+
+    if (! matched) {
+        const matches = [...nav.querySelectorAll('[data-sidebar-link]')].filter((link) => linkMatchesUrl(link, current));
+
+        matched = matches.sort((left, right) => {
+            const leftPath = new URL(left.href, window.location.href).pathname.length;
+            const rightPath = new URL(right.href, window.location.href).pathname.length;
+
+            return rightPath - leftPath;
+        })[0] ?? null;
+    }
 
     nav.querySelectorAll('[data-sidebar-link]').forEach((link) => {
-        let active = false;
-
-        try {
-            const target = new URL(link.href, window.location.href);
-
-            if (target.origin !== current.origin) {
-                active = false;
-            } else if (link.dataset.activeStrict === 'true') {
-                active = target.pathname.replace(/\/$/, '') === current.pathname.replace(/\/$/, '')
-                    && target.search === current.search;
-            } else {
-                const targetPath = target.pathname.replace(/\/$/, '') || '/';
-                const currentPath = current.pathname.replace(/\/$/, '') || '/';
-
-                active = currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
-            }
-        } catch {
-            active = false;
-        }
-
-        applyLinkActiveState(link, active);
-
-        if (active) {
-            matched = link;
-        }
+        applyLinkActiveState(link, link === matched);
     });
 
     if (matched?.dataset.sidebarGroup) {
@@ -141,7 +208,6 @@ function syncOpenGroups(nav) {
         openGroups = [...openGroups, serverActiveGroup];
     }
 
-    // Accordion: keep only one group open (prefer the route's active group).
     let activeGroup = '';
 
     if (serverActiveGroup && openGroups.includes(serverActiveGroup)) {
@@ -175,7 +241,7 @@ function bindDocumentListeners() {
 
         if (button && nav.contains(button)) {
             event.preventDefault();
-            toggleGroup(nav, button.dataset.sidebarGroup || '');
+            openGroupFirstItem(nav, button.dataset.sidebarGroup || '');
 
             return;
         }
@@ -194,7 +260,29 @@ function bindDocumentListeners() {
             openGroupExclusive(nav, group);
             persistOpenGroups(nav);
         }
+
+        rememberNavigation(link.href);
     });
+
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const link = event.target.closest('a[href]');
+
+        if (! link || link.hasAttribute('data-sidebar-link') || link.target === '_blank' || link.hasAttribute('download')) {
+            return;
+        }
+
+        clearNavigationIntent();
+    });
+
+    document.addEventListener('livewire:navigated', restoreIntendedNavigation);
+
+    if (typeof window.addEventListener === 'function') {
+        window.addEventListener('popstate', clearNavigationIntent);
+    }
 }
 
 export function initSidebarNavigation() {

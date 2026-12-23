@@ -2,7 +2,7 @@
     <section class="space-y-6">
         <x-admin.page-hero
             eyebrow="Admin Management"
-            title="Team Leader Workspace"
+            title="Admin Dashboard"
             description="Team visibility for onboarding, licensing, rank advancement, mentor assignment, and apprentice progress."
         />
 

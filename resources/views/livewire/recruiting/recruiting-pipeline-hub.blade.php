@@ -1,28 +1,23 @@
 <div class="space-y-6">
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-emerald-50/40 shadow-sm">
-        <div class="border-b border-slate-100 bg-gw-primary px-6 py-6 text-white">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-wide text-emerald-400">Team Building</p>
-                    <h1 class="mt-2 text-2xl font-semibold">Recruiting Pipeline</h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
-                        A dedicated workspace for associate recruiting — candidate pipeline, registration invitations, and your direct recruits' onboarding journey. Separate from insurance sales CRM.
-                    </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ $pipeline['urls']['add_candidate'] }}" class="rounded-lg border border-emerald-400 bg-emerald-400 px-4 py-2 text-sm font-semibold text-gw-primary hover:bg-emerald-300">
-                        + Add recruit candidate
-                    </a>
-                    <a href="{{ $pipeline['urls']['goals'] }}" class="rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold text-white hover:bg-white/20">
-                        Recruiting goals
-                    </a>
-                    <a href="{{ $pipeline['urls']['sales_crm'] }}" class="rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold text-white hover:bg-white/20">
-                        Sales CRM
-                    </a>
-                </div>
-            </div>
-        </div>
+    <x-admin.page-hero
+        eyebrow="Prospect Management"
+        title="Recruiting Pipeline"
+        description="A dedicated workspace for associate recruiting — candidate pipeline, registration invitations, and your direct recruits' onboarding journey. Separate from insurance sales CRM."
+    >
+        <x-slot:actions>
+            <a href="{{ $pipeline['urls']['add_candidate'] }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-[#C8A24A] bg-[#C8A24A] px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#D8B75F]">
+                + Add recruit candidate
+            </a>
+            <a href="{{ $pipeline['urls']['goals'] }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">
+                Recruiting goals
+            </a>
+            <a href="{{ $pipeline['urls']['sales_crm'] }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">
+                Sales CRM
+            </a>
+        </x-slot:actions>
+    </x-admin.page-hero>
 
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-emerald-50/40 shadow-sm">
         <div class="grid gap-4 p-6 md:grid-cols-2 xl:grid-cols-4">
             @foreach ([
                 ['label' => 'Active candidates', 'value' => $pipeline['stats']['active_candidates'], 'theme' => 'navy'],

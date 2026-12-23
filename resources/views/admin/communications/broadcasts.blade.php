@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="mx-auto max-w-7xl space-y-4">
         <x-admin.page-hero
-            eyebrow="Administration"
+            eyebrow="Admin Management"
             title="Broadcast center"
             description="Send high-priority messages to targeted audiences."
         >

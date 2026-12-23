@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <x-admin.page-hero
-        eyebrow="Admin · Academy Builder"
+        eyebrow="Admin Management"
         title="Course Builder"
         description="Create and manage academy courses."
         class="rounded-xl"

@@ -39,7 +39,7 @@
                     x-bind:class="{ '!translate-x-0': $store.shell.sidebarOpen, 'lg:!w-0': $store.shell.sidebarCollapsed }"
                 >
                     <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-white px-6">
-                        <a href="{{ url('/') }}" class="inline-flex flex-col items-start gap-1.5">
+                        <a href="{{ url('/') }}" wire:navigate data-sidebar-brand class="inline-flex flex-col items-start gap-1.5">
                             <img src="{{ asset('images/gwtrackslogo_small.png') }}" alt="GWTracks" class="h-6 w-auto">
                             <span class="text-xs uppercase text-gw-accent-dark">Greatway Team Portal</span>
                         </a>

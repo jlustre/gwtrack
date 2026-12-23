@@ -1,17 +1,32 @@
 <div class="space-y-6">
-    <section class="gw-page-hero overflow-hidden rounded-lg border border-gw-primary bg-gw-primary px-6 py-6 text-white shadow-sm">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-                <a href="{{ route('crm.index') }}" wire:navigate class="text-sm font-semibold text-gw-accent hover:underline">← CRM Funnels</a>
-                <p class="mt-2 text-sm font-semibold uppercase tracking-wide text-gw-accent">CRM Funnel System</p>
-                <h1 class="mt-2 text-2xl font-semibold text-white">{{ $pipeline->name }}</h1>
-                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">{{ $pipeline->description }}</p>
-            </div>
-            <a href="{{ route('crm.consultants') }}" wire:navigate class="rounded-md border border-gw-accent bg-gw-accent px-4 py-2 text-sm font-semibold text-gw-primary hover:bg-gw-accent-hover">
-                Open Consultant Tracker
+    @php
+        $menuTitle = match ($pipeline->key) {
+            'lead-prospect' => 'Leads & Prospects',
+            'sales' => 'Sales Funnel',
+            'recruiting' => 'Recruiting Funnel',
+            'onboarding' => 'Onboarding Funnel',
+            'fap' => 'FAP Funnel',
+            'licensing' => 'Licensing Funnel',
+            'compliance' => 'Compliance Pipeline',
+            'contracting' => 'Contracting Pipeline',
+            default => $pipeline->name,
+        };
+    @endphp
+
+    <x-admin.page-hero
+        eyebrow="CRM Funnel System"
+        :title="$menuTitle"
+        :description="$pipeline->description"
+    >
+        <x-slot:actions>
+            <a href="{{ route('crm.index') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">
+                CRM Dashboard
             </a>
-        </div>
-    </section>
+            <a href="{{ route('crm.consultants') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-[#C8A24A] bg-[#C8A24A] px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#D8B75F]">
+                Consultant Tracker
+            </a>
+        </x-slot:actions>
+    </x-admin.page-hero>
 
     <div class="flex gap-4 overflow-x-auto pb-4">
         @foreach ($columns as $column)

@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <x-admin.page-hero
-        eyebrow="Admin · Training Operations"
+        eyebrow="Admin Management"
         title="Training Management"
         description="Enroll associates into learning paths, or assign a task so they enroll themselves from the Training Center."
         class="rounded-xl"

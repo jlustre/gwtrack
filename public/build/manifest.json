@@ -1,17 +1,17 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-DRFCOD1v.css",
+    "file": "assets/app-CiNp4XSx.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BqGwpstG.js",
+    "file": "assets/app-CvVSfAI1.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
   },
   "resources/js/email-template-editor.js": {
-    "file": "assets/email-template-editor-BDDB2ZNa.js",
+    "file": "assets/email-template-editor-D7by8Cd4.js",
     "name": "email-template-editor",
     "src": "resources/js/email-template-editor.js",
     "isEntry": true,

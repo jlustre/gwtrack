@@ -46,7 +46,7 @@
         @else
         <x-admin.page-hero
             eyebrow="Admin Management"
-            :title="$config['label']"
+            :title="$resource === 'daily-quotes' ? 'Daily Quote Management' : $config['label']"
             :description="$config['description']"
         >
             @if ($canManage || $isChecklistHubResource)

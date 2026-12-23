@@ -1,24 +1,17 @@
 <div class="space-y-6">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-            <a href="{{ route('communications.index') }}" class="text-sm font-semibold text-gw-accent-dark hover:text-gw-primary">← Communication Hub</a>
-            <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-gw-accent">Leadership Desk</p>
-            <h1 class="text-2xl font-semibold text-gw-primary">Messages from leadership</h1>
-            <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                Weekly leadership messages, vision updates, culture posts, and strategic initiatives from agency leadership.
-            </p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('communications.recognition') }}" class="inline-flex items-center rounded-lg border border-gw-primary/15 px-4 py-2 text-sm font-semibold text-gw-primary transition hover:border-gw-accent/50 hover:bg-gw-accent-soft">
-                Recognition Center
-            </a>
+    <x-admin.page-hero
+        eyebrow="Communications"
+        title="Leadership Desk"
+        description="Weekly leadership messages, vision updates, culture posts, and strategic initiatives from agency leadership."
+    >
+        <x-slot:actions>
+            <a href="{{ route('communications.index') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">Communication Hub</a>
+            <a href="{{ route('communications.recognition') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">Recognition</a>
             @if ($canCreate)
-                <a href="{{ route('communications.create') }}" class="inline-flex items-center rounded-lg bg-gw-primary px-4 py-2 text-sm font-semibold text-gw-accent transition hover:bg-[#132a4d]">
-                    New leadership message
-                </a>
+                <a href="{{ route('communications.create') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-[#C8A24A] bg-[#C8A24A] px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#D8B75F]">New leadership message</a>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-admin.page-hero>
 
     @if ($featured)
         <section class="overflow-hidden rounded-2xl border border-gw-primary/10 bg-white shadow-lg">

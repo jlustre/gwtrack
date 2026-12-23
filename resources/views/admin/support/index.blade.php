@@ -1,8 +1,8 @@
 <x-app-layout>
     <div class="mx-auto max-w-7xl space-y-6">
         <x-admin.page-hero
-            eyebrow="Administration"
-            title="Support operations"
+            eyebrow="Admin Management"
+            title="Support Queue"
             description="Monitor ticket queues, SLA risk, and enhancement wishlist pipeline."
         >
             <x-slot:actions>

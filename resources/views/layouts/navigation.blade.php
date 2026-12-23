@@ -1,7 +1,62 @@
 @php
-    $childLinkClass = fn (bool $active) => 'gw-sidebar-child-link flex items-center rounded-md px-3 py-2 text-sm font-medium transition '.($active
+    $childLinkClass = fn (bool $active) => 'gw-sidebar-child-link flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition '.($active
         ? 'bg-white text-gw-primary'
         : 'text-slate-300 hover:bg-white/10 hover:text-white');
+
+    $sidebarIcon = function (string $label): string {
+        return match ($label) {
+            'My Dashboard', 'Admin Dashboard' => 'home',
+            'My Profile' => 'user',
+            'My Tasks', 'Tasks' => 'check',
+            'My Invites' => 'user-plus',
+            'My Daily Activities' => 'clipboard',
+            'My Messages' => 'chat',
+            'My Calendar', 'Calendar Events', 'Bookings', 'Appointments', 'Events' => 'calendar',
+            'My Appointments', 'Mentor Scheduling' => 'clock',
+            'My Billing', 'Subscription Payments' => 'banknotes',
+            'CRM Dashboard', 'Summary', 'Analytics & Goals', 'CFM Effectiveness', 'Production Dashboard', 'Leadership Reports' => 'chart',
+            'Documents', 'FNA Management' => 'document',
+            'Calendar Event Types', 'Booking Event Types', 'Task Categories' => 'tag',
+            'Admin Settings' => 'cog',
+            'My Onboarding' => 'flag',
+            'Field Apprenticeship', 'CFM Training', 'Training Center', 'Training Setup', 'Training Management', 'CFM Portal' => 'academic',
+            'Licensing Tracker', 'Profile Completion Fields' => 'id',
+            'Compliance & Renewals', 'Contracting Tracker' => 'shield',
+            'Assessments' => 'clipboard-check',
+            'Rank Advancement', 'Ranks' => 'arrow-up',
+            'Goals & Performance' => 'target',
+            'Library Home' => 'library',
+            'Videos' => 'play',
+            'Recorded Webinars' => 'video',
+            'Links', 'Booking Links' => 'link',
+            'Consultant Tracker', 'My Directs', 'Teams' => 'user-group',
+            'Leads & Prospects', 'Sales Funnel', 'Recruiting Funnel', 'Onboarding Funnel', 'FAP Funnel', 'Licensing Funnel', 'Compliance Pipeline', 'Contracting Pipeline', 'CRM Pipelines & Stages', 'Sales Pipeline', 'Recruiting Pipeline' => 'funnel',
+            'Pipelines & Stages' => 'squares',
+            'Prospects', 'All Downlines', 'User Management', 'My Trainees' => 'users',
+            'Follow-Up Center' => 'phone',
+            'Activity Logs' => 'list',
+            'Access Manager', 'Roles & Permissions' => 'key',
+            'AI Coach' => 'sparkles',
+            'Import Prospects' => 'upload',
+            'Downline Dashboard' => 'users',
+            'Genealogy Tree' => 'share',
+            'Hierarchy Table', 'All Setup Tables', 'Org Chart' => 'table',
+            'CFM Management' => 'briefcase',
+            'Notifications' => 'bell',
+            'Help & Support' => 'lifebuoy',
+            'Communication Hub', 'Leadership Desk' => 'megaphone',
+            'Campaigns' => 'envelope',
+            'Recognition', 'CFM Certification', 'CFM Performance Manager' => 'star',
+            'Support Queue', 'Invitation Requests' => 'inbox',
+            'Task Assignments', 'Checklists' => 'clipboard-check',
+            'Calendar Categories' => 'folder',
+            'Email Templates' => 'envelope',
+            'Email Template Tokens' => 'code',
+            'Daily Quote Management' => 'chat',
+            'Backup Operations' => 'archive',
+            default => 'dot',
+        };
+    };
 
     $activeIsStrict = function (array $item): bool {
         $patterns = $item['active'] ?? [$item['route']];
@@ -44,8 +99,10 @@
     };
 
     $isActive = function (array $item): bool {
-        if (isset($item['active_resources'])) {
-            return request()->routeIs('admin.management.*') && in_array(request()->route('resource'), $item['active_resources'], true);
+        if (isset($item['active_resources'])
+            && request()->routeIs('admin.management.*')
+            && in_array(request()->route('resource'), $item['active_resources'], true)) {
+            return true;
         }
 
         if (isset($item['active_resource'])) {
@@ -327,7 +384,8 @@
                             data-active-strict="{{ $activeIsStrict($item) ? 'true' : 'false' }}"
                             @if ($isActive($item)) data-server-active-item="{{ $itemKey }}" @endif
                         >
-                            {{ $item['label'] }}
+                            <x-sidebar-menu-icon :name="$sidebarIcon($item['label'])" />
+                            <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                 </div>

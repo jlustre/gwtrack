@@ -36,12 +36,12 @@
 
 <div class="space-y-6">
     {{-- Hero --}}
-    <section class="overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-gw-primary via-[#102847] to-gw-primary shadow-lg">
+    <section data-page-header class="gw-page-hero overflow-hidden rounded-xl border border-[#C8A24A]/30 bg-gradient-to-br from-[#0B1F3A] via-[#132F55] to-[#0B1F3A] shadow-lg">
         <div class="px-5 py-6 text-white sm:px-6">
             <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div class="min-w-0">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gw-accent">Mentoring &amp; CFM</p>
-                    <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">My Trainees</h1>
+                    <p data-page-header-group class="text-sm font-semibold uppercase tracking-wide text-[#C8A24A]">Mentoring &amp; CFM</p>
+                    <h1 data-page-header-title class="mt-2 text-2xl font-semibold text-white sm:text-3xl">My Trainees</h1>
                     <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
                         Monitor every associate on your roster — progress, risk, tasks, and next coaching actions — so you can mentor with clarity.
                     </p>
