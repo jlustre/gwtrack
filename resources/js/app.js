@@ -98,6 +98,11 @@ function applyTopbarProfilePhoto(photoUrl) {
             image.classList.remove('hidden');
         } else {
             const nextImage = document.createElement('img');
+            // Mirrors the onerror fallback in the user-avatar Blade component.
+            nextImage.addEventListener('error', () => {
+                nextImage.classList.add('hidden');
+                fallback?.classList.remove('hidden');
+            });
             nextImage.src = photoUrl;
             nextImage.alt = 'profile photo';
             nextImage.className = 'h-full w-full object-cover';
