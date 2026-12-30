@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Title('Recognition Center')]
+#[Title('Recognition')]
 class RecognitionCenter extends Component
 {
     use WithPagination;

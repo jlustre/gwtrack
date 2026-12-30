@@ -1,12 +1,9 @@
 <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-    <header class="rounded-lg bg-gw-primary px-6 py-7 text-white">
-        <p class="text-sm font-semibold uppercase tracking-wide text-gw-accent">Platform administration</p>
-        <h1 class="mt-2 text-2xl font-semibold">Rank Administration</h1>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
-            Manage the promotion ladder, compensation rates, and the advancement requirements members see in their tracker.
-            Retiring ranks and requirements preserves existing member assignments and progress history.
-        </p>
-    </header>
+    <x-admin.page-hero
+        eyebrow="Admin Management"
+        title="Ranks"
+        description="Manage the promotion ladder, compensation rates, and the advancement requirements members see in their tracker. Retiring ranks and requirements preserves existing member assignments and progress history."
+    />
 
     @if (session('rank-admin-status'))
         <div role="status" class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">

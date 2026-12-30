@@ -206,4 +206,67 @@ class SidebarNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('data-server-active-item="prospect-management-sales-pipeline"', false);
     }
+
+    public function test_checklists_hub_marks_the_checklists_sidebar_item_active(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+
+        $this->actingAs($user)
+            ->get(route('admin.checklists.index'))
+            ->assertOk()
+            ->assertSee('data-server-active-item="admin-management-checklists"', false)
+            ->assertSee('data-page-header-group', false)
+            ->assertSee('Checklists', false);
+
+        $this->actingAs($user)
+            ->get(route('admin.management.resource.index', 'checklists'))
+            ->assertOk()
+            ->assertSee('data-server-active-item="admin-management-checklists"', false);
+
+        $this->actingAs($user)
+            ->get(route('admin.management.resource.index', 'tasks'))
+            ->assertOk()
+            ->assertSee('data-server-active-item="admin-management-tasks"', false)
+            ->assertDontSee('data-server-active-item="admin-management-checklists"', false);
+    }
+
+    public function test_sidebar_items_include_icons_and_brand_links_to_the_landing_page(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('member');
+
+        Profile::query()->create([
+            'user_id' => $user->id,
+            'is_gw_active_associate' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-sidebar-icon="home"', false)
+            ->assertSee('data-sidebar-brand', false)
+            ->assertSee('data-shell-brand', false)
+            ->assertSee('href="'.url('/').'"', false)
+            ->assertSee('GWTracks', false)
+            ->assertDontSee('EFGTracks', false);
+    }
+
+    public function test_rank_view_links_do_not_leave_the_page_loader_stuck(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $admin = User::factory()->create();
+        $admin->assignRole('super-admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.ranks.index'))
+            ->assertOk()
+            ->assertSee('data-page-header-title', false)
+            ->assertSee('Ranks', false);
+    }
 }

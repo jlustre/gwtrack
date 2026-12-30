@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <x-admin.page-hero
-        eyebrow="Admin"
-        title="CRM Pipelines &amp; Stages"
+        eyebrow="Admin Management"
+        title="CRM Pipelines & Stages"
         description="Manage independent funnels and their stages. Stages belong to one pipeline only and never replace another funnel's progress."
         class="rounded-xl"
     >

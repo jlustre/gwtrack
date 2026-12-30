@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <x-admin.page-hero
-        eyebrow="Admin · Academy Builder"
+        eyebrow="Admin Management"
         title="Learning Path Builder"
         description="Create structured development journeys from published courses."
         class="rounded-xl"

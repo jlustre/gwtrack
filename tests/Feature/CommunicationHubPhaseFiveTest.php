@@ -52,7 +52,7 @@ class CommunicationHubPhaseFiveTest extends TestCase
 
         Livewire::actingAs($member)
             ->test(\App\Livewire\Communication\CampaignCenter::class)
-            ->assertSee('Campaign Center')
+            ->assertSee('Campaigns')
             ->assertSee('March Production Challenge');
     }
 

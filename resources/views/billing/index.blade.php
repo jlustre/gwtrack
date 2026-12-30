@@ -9,38 +9,32 @@
     @endphp
 
     <div class="space-y-6">
-        <section class="overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-[#F8F3E7] shadow-sm">
-            <div class="bg-gw-primary px-6 py-6 text-white">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <p class="text-sm font-semibold uppercase tracking-wide text-gw-accent">My Workspace</p>
-                        <h1 class="mt-2 text-2xl font-semibold">My Billing</h1>
-                        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-200">
-                            Review your GWTracks subscription, pay open invoices, and keep a record of every charge issued to this associate account.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-end gap-3">
-                        @if ($outstandingCount > 0)
-                            @php $nextDue = $invoices->firstWhere('status', 'issued'); @endphp
-                            @if ($nextDue)
-                                <a
-                                    href="{{ route('billing.invoices.pay', $nextDue) }}"
-                                    class="rounded-lg bg-gw-accent px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-gw-primary hover:bg-gw-accent-hover"
-                                >
-                                    Pay {{ $nextDue->amountLabel() }} due
-                                </a>
-                            @endif
-                        @endif
-                        <div class="rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm">
-                            <p class="text-xs font-semibold uppercase tracking-wide text-gw-accent">Status</p>
-                            <p class="mt-1 font-semibold">{{ $snapshot['status_label'] }}</p>
-                        </div>
-                    </div>
+        <x-admin.page-hero
+            eyebrow="My Workspace"
+            title="My Billing"
+            description="Review your GWTracks subscription, pay open invoices, and keep a record of every charge issued to this associate account."
+        >
+            <x-slot:actions>
+                @if ($outstandingCount > 0)
+                    @php $nextDue = $invoices->firstWhere('status', 'issued'); @endphp
+                    @if ($nextDue)
+                        <a
+                            href="{{ route('billing.invoices.pay', $nextDue) }}"
+                            wire:navigate
+                            class="inline-flex items-center justify-center rounded-md border border-[#C8A24A] bg-[#C8A24A] px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#D8B75F]"
+                        >
+                            Pay {{ $nextDue->amountLabel() }} due
+                        </a>
+                    @endif
+                @endif
+                <div class="rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm text-white">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-[#C8A24A]">Status</p>
+                    <p class="mt-1 font-semibold">{{ $snapshot['status_label'] }}</p>
                 </div>
-            </div>
-            <div class="border-t border-slate-200 bg-white px-6 py-4">
-                <p class="text-sm leading-6 text-slate-600">{{ $snapshot['status_detail'] }}</p>
-            </div>
+            </x-slot:actions>
+        </x-admin.page-hero>
+        <section class="rounded-lg border border-slate-200 bg-white px-6 py-4 shadow-sm">
+            <p class="text-sm leading-6 text-slate-600">{{ $snapshot['status_detail'] }}</p>
         </section>
 
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

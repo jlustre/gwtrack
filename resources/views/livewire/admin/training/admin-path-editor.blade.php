@@ -4,7 +4,7 @@
     @endif
 
     <x-admin.page-hero
-        eyebrow="Admin · Academy Builder"
+        eyebrow="Admin Management"
         :title="$path->name"
         :description="$path->code . ' · ' . count($moduleRows) . ' courses'"
         class="rounded-xl"

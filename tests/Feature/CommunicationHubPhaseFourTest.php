@@ -59,7 +59,7 @@ class CommunicationHubPhaseFourTest extends TestCase
 
         Livewire::actingAs($member)
             ->test(\App\Livewire\Communication\RecognitionCenter::class)
-            ->assertSee('Recognition Center')
+            ->assertSee('Recognition')
             ->assertSee('Jordan Smith')
             ->assertSee('New License');
     }

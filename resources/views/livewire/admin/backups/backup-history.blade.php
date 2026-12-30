@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-7xl space-y-6" wire:poll.10s>
     <x-admin.page-hero
-        eyebrow="Backup operations"
+        eyebrow="Admin Management"
         title="Backup history"
     >
         <x-slot:actions>

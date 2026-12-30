@@ -39,7 +39,7 @@ class TrainingAdminBuilderTest extends TestCase
         $this->actingAs($this->trainer)
             ->get(route('admin.training.index'))
             ->assertOk()
-            ->assertSeeText('Training Content Studio');
+            ->assertSeeText('Training Setup');
 
         Livewire::actingAs($this->trainer)
             ->test(AdminTrainingHub::class)

@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-7xl space-y-6">
     <x-admin.page-hero
-        eyebrow="Backup operations"
+        eyebrow="Admin Management"
         title="Create backup"
     >
         <x-slot:actions>

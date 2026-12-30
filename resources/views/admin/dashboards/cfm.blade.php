@@ -2,7 +2,7 @@
     <section class="space-y-6">
         <x-admin.page-hero
             eyebrow="Admin Management"
-            title="Certified Field Mentor Workspace"
+            title="Admin Dashboard"
             description="Mentor-focused workspace for assigned apprentices, notes, sessions, and Field Apprenticeship Program progress."
         />
 

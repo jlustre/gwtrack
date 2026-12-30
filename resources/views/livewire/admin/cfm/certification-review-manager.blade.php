@@ -1,11 +1,9 @@
 <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-    <header class="rounded-lg bg-gw-primary px-6 py-7 text-white">
-        <p class="text-sm font-semibold uppercase tracking-wide text-gw-accent">Mentorship &amp; Certification</p>
-        <h1 class="mt-2 text-2xl font-semibold">CFM Certification Review</h1>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
-            Review self-applications and team nominations. Approval rechecks rank and required CFM training before granting CFM access.
-        </p>
-    </header>
+    <x-admin.page-hero
+        eyebrow="Admin Management"
+        title="CFM Certification"
+        description="Review self-applications and team nominations. Approval rechecks rank and required CFM training before granting CFM access."
+    />
 
     @if (session('cfm-review-status'))
         <div class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">

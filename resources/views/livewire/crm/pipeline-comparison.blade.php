@@ -1,36 +1,29 @@
 <div class="space-y-6">
-    <section
-        class="overflow-hidden rounded-xl border border-gw-accent/30 bg-gradient-to-br from-gw-primary via-gw-primary-hover to-gw-primary px-6 py-6 text-white shadow-lg"
-        style="background-color: #2D3E50;"
+    <x-admin.page-hero
+        eyebrow="CRM Funnel System"
+        title="Pipelines & Stages"
+        description="Compare funnel stages side by side. Each column is one pipeline — pick another pipeline in any column to change the comparison."
     >
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-gw-accent">CRM Funnel System</p>
-                <h1 class="mt-2 text-2xl font-semibold text-white">Pipelines &amp; Stages</h1>
-                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
-                    Compare funnel stages side by side. Each column is one pipeline — pick another pipeline in any column to change the comparison.
-                </p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <button
-                    type="button"
-                    wire:click="addColumn"
-                    @disabled(count($columns) >= 4)
-                    class="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50"
+        <x-slot:actions>
+            <button
+                type="button"
+                wire:click="addColumn"
+                @disabled(count($columns) >= 4)
+                class="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                Add column
+            </button>
+            @can('manage crm funnels')
+                <a
+                    href="{{ route('admin.crm.pipelines') }}"
+                    wire:navigate
+                    class="rounded-md border border-[#C8A24A] bg-[#C8A24A] px-4 py-2 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#D8B75F]"
                 >
-                    Add column
-                </button>
-                @can('manage crm funnels')
-                    <a
-                        href="{{ route('admin.crm.pipelines') }}"
-                        class="rounded-md border border-gw-accent bg-gw-accent px-4 py-2 text-sm font-semibold text-gw-primary transition hover:bg-gw-accent-hover"
-                    >
-                        Manage pipelines
-                    </a>
-                @endcan
-            </div>
-        </div>
-    </section>
+                    Manage pipelines
+                </a>
+            @endcan
+        </x-slot:actions>
+    </x-admin.page-hero>
 
     @if ($pipelines->isEmpty())
         <div class="rounded-lg border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">

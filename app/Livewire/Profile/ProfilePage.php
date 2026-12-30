@@ -493,13 +493,15 @@ class ProfilePage extends Component
 
         $user = $this->ownUser();
         $profilePhotos->update($user, $this->photo);
-        $validatedTasks->completeProfileTaskIfOpen($user->fresh(['profile']));
+        $this->refreshOwnProfilePhoto($user);
+        $validatedTasks->completeProfileTaskIfOpen($user);
         $this->reset('photo');
         $this->tab = 'profile';
         $this->profileFeedback = [
             'type' => 'success',
             'message' => 'Your profile photo was updated.',
         ];
+        $this->dispatch('profile-photo-updated', url: $user->profilePhotoUrl());
     }
 
     public function removePhoto(ProfilePhotoService $profilePhotos): void
@@ -508,11 +510,13 @@ class ProfilePage extends Component
 
         $user = $this->ownUser();
         $profilePhotos->delete($user);
+        $this->refreshOwnProfilePhoto($user);
         $this->tab = 'profile';
         $this->profileFeedback = [
             'type' => 'success',
             'message' => 'Your profile photo was removed.',
         ];
+        $this->dispatch('profile-photo-updated', url: null);
     }
 
     public function updatePassword(): void
@@ -775,6 +779,12 @@ class ProfilePage extends Component
         abort_unless($user instanceof User, 403);
 
         return $user;
+    }
+
+    private function refreshOwnProfilePhoto(User $user): void
+    {
+        $user->unsetRelation('profile');
+        $user->load('profile');
     }
 
     private function normalizeTab(string $tab): string

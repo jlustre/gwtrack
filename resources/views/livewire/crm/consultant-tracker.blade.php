@@ -10,20 +10,17 @@
 @endphp
 
 <div class="space-y-6">
-    <section class="gw-page-hero rounded-lg border border-gw-primary bg-gw-primary px-6 py-6 text-white shadow-sm">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-gw-accent">CRM Funnel System</p>
-                <h1 class="mt-2 text-2xl font-semibold text-white">Consultant Pipeline Tracker</h1>
-                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
-                    Select a member consultant to see where they are on every independent pipeline at once.
-                </p>
-            </div>
-            <a href="{{ route('crm.index') }}" class="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/15">
+    <x-admin.page-hero
+        eyebrow="CRM Funnel System"
+        title="Consultant Tracker"
+        description="Select a member consultant to see where they are on every independent pipeline at once."
+    >
+        <x-slot:actions>
+            <a href="{{ route('crm.index') }}" wire:navigate class="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15">
                 Back to CRM Dashboard
             </a>
-        </div>
-    </section>
+        </x-slot:actions>
+    </x-admin.page-hero>
 
     <div class="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
         <aside class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">

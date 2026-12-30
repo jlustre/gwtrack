@@ -1,5 +1,11 @@
 <x-app-layout>
     <div class="space-y-6">
+        <x-admin.page-hero
+            eyebrow="Communications"
+            title="Help & Support"
+            description="Submit a support ticket and review the requests already on your account."
+        />
+
         @include('profile.partials.member-header', [
             'user' => $user,
             'badge' => 'Help & Support',

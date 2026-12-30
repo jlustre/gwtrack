@@ -2,7 +2,7 @@
     <section class="space-y-6">
         <x-admin.page-hero
             eyebrow="Admin Management"
-            title="Trainer Workspace"
+            title="Admin Dashboard"
             description="Training and assessment workspace for modules, lessons, assessments, and learning progress."
         />
 

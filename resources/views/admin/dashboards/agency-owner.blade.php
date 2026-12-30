@@ -2,7 +2,7 @@
     <section class="space-y-6">
         <x-admin.page-hero
             eyebrow="Admin Management"
-            title="Agency Owner Dashboard"
+            title="Admin Dashboard"
             description="Agency-level controls for users, ranks, teams, licensing progress, training, mentorship, and announcements."
         />
 

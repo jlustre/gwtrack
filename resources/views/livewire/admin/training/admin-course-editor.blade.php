@@ -10,7 +10,7 @@
     @endif
 
     <x-admin.page-hero
-        eyebrow="Admin · Academy Builder"
+        eyebrow="Admin Management"
         :title="$module->title"
         :description="$module->slug . ' · ' . $module->lessons->count() . ' lessons'"
         class="rounded-xl"

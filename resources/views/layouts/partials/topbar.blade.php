@@ -14,6 +14,8 @@
     <div class="flex flex-wrap items-center gap-3">
         <a
             href="{{ url('/') }}"
+            wire:navigate
+            data-shell-brand
             x-show="! $store.shell.isDesktop || $store.shell.sidebarCollapsed"
             x-cloak
             class="shrink-0"
@@ -196,7 +198,7 @@
                 <x-dropdown align="right" width="64" contentClasses="bg-white p-0">
                     <x-slot name="trigger">
                         <button type="button" class="flex items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-2 transition hover:border-gw-accent hover:bg-slate-50 sm:pr-3">
-                            <x-user-avatar :user="$user" size="sm" class="!h-8 !w-8" />
+                            <span data-topbar-avatar><x-user-avatar :user="$user" size="sm" class="!h-8 !w-8" /></span>
                             <span class="hidden text-left sm:block">
                                 <span class="block max-w-32 truncate text-sm font-semibold text-gw-primary">{{ $user->name }}</span>
                                 <span class="block max-w-32 truncate text-xs text-slate-500">{{ $user->topbarRankRoleLabel() }}</span>

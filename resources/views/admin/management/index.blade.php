@@ -21,7 +21,7 @@
     >
         <x-admin.page-hero
             eyebrow="Admin Management"
-            title="Operations Table Management"
+            title="All Setup Tables"
             description="Manage the key setup tables that power onboarding, licensing, training, recognition, communication, events, teams, and rank advancement."
         />
 

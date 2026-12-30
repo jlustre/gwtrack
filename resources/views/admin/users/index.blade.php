@@ -6,7 +6,7 @@
             description="Manage member role, rank, team, sponsor, status, and lifecycle access."
         >
             <x-slot:actions>
-                <a href="{{ route('admin.users.create') }}" class="inline-flex items-center justify-center rounded-md border border-gw-accent/40 bg-gw-accent px-4 py-2 text-sm font-semibold text-gw-primary transition hover:bg-gw-accent/90">
+                <a href="{{ route('admin.users.create') }}" wire:navigate class="inline-flex items-center justify-center rounded-md border border-gw-accent/40 bg-gw-accent px-4 py-2 text-sm font-semibold text-gw-primary transition hover:bg-gw-accent/90">
                     Add User
                 </a>
             </x-slot:actions>
